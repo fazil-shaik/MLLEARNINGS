@@ -126,3 +126,151 @@
 
 # print(setconv)
 
+
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+from uuid import uuid4
+from datetime import datetime, timezone
+
+app = FastAPI(
+    title="FastAPI Load Testing API",
+    description="Backend API for Locust load testing",
+    version="1.0.0",
+)
+
+# Temporary in-memory storage for demonstration
+users = {}
+leads = {}
+
+
+# Schemas
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class LeadCreate(BaseModel):
+    name: str
+    email: EmailStr
+    phone: str
+
+
+# Health Check
+
+@app.get("/")
+def home():
+    return {"message": "FastAPI Load Testing API is running"}
+
+
+@app.get("/health")
+def health():
+    return {
+        "status": "healthy",
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+
+# Authentication
+
+@app.post("/api/auth/login")
+def login(payload: LoginRequest):
+
+    # Demo authentication only
+    if payload.password != "testpassword":
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    # Demo token; replace with real JWT authentication
+    token = str(uuid4())
+
+    return {
+        "access_token": token,
+        "token_type": "bearer"
+    }
+
+
+# Users
+
+@app.get("/api/users")
+def get_users():
+
+    return {
+        "total": len(users),
+        "users": list(users.values())
+    }
+
+
+# Leads
+
+@app.post("/api/leads", status_code=201)
+def create_lead(payload: LeadCreate):
+
+    lead_id = str(uuid4())
+
+    lead = {
+        "id": lead_id,
+        "name": payload.name,
+        "email": payload.email,
+        "phone": payload.phone,
+        "created_at": datetime.now(timezone.utc).isoformat()
+    }
+
+    leads[lead_id] = lead
+
+    return {
+        "message": "Lead created successfully",
+        "lead": lead
+    }
+
+
+@app.get("/api/leads")
+def get_leads():
+
+    return {
+        "total": len(leads),
+        "leads": list(leads.values())
+    }
+
+
+@app.get("/api/leads/{lead_id}")
+def get_lead(lead_id: str):
+
+    lead = leads.get(lead_id)
+
+    if not lead:
+        raise HTTPException(
+            status_code=404,
+            detail="Lead not found"
+        )
+
+    return lead
+
+
+# Dashboard
+
+@app.get("/api/dashboard")
+def dashboard():
+
+    return {
+        "total_users": len(users),
+        "total_leads": len(leads),
+        "status": "operational"
+    }
+
+
+# Application Entry Point
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        "app.main:app",
+        host="127.0.0.1",
+        port=8000,
+        reload=True
+    )

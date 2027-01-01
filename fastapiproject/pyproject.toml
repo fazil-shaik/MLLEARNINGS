@@ -5,8 +5,10 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "email-validator>=2.4.0",
     "fastapi>=0.170.8",
     "httpx>=0.29.0",
+    "locust>=2.49.0",
     "requests>=2.34.2",
     "uvicorn>=0.58.0",
 ]
