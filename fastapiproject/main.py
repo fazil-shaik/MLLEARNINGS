@@ -1,279 +1,221 @@
-# # from fastapi import FastAPI
+from fastapi import FastAPI,Path,Query,HTTPException
+app = FastAPI()
+from pydantic import BaseModel
 
-# # app = FastAPI()
+@app.get("/")
+def home():
+    return {"message":"welcome to home page","status":"success"}
 
-
-# # @app.get("/")
-# # def home():
-# #     return {"message": "FastAPI is running!"}
-
-
-# # def get_full_name(first_name, last_name):
-# #     full_name = first_name.title() + " " + last_name.title()
-# #     return full_name
-
-# # print(get_full_name("john", "doe"))
-
-# # @app.get("/items/{item_id}")
-# # def read_item(item_id: int, q: str | None = None):
-# #     if(q=="pass"):
-# #         return {"item_id": item_id}
-# #     return {"item_id":"invalid_item_id"}
+# @app.get("/game")
+# def game_name():
+#     return {"Game name": "GTA VI","Genre": "Open World","Price": "4999","Available": True}
 
 
+# games = [
+#     {"id": 101, "name": "GTA VI", "genre": "Action"},
+#     {"id": 102, "name": "Minecraft", "genre": "Adventure"},
+#     {"id": 103, "name": "Call of Duty", "genre": "Action"},
+# ]
 
 
+# @app.get('/games/{game_id}')
 
-# from fastapi import FastAPI,requests,Response,status
-# from pydantic import BaseModel
-# from fastapi.responses import HTMLResponse
-# import httpx,requests
-# from starlette.requests import Request
-# from starlette.responses import RedirectResponse
+# def get_game(game_id:int):
+#     for game in games:
+#         if game["id"]==game_id:
+#             return game
 
-
-# app = FastAPI()
-
-# items = {}
+#         return {"message": "Game not found"}
 
 
-# class Item(BaseModel):
-#     name:str
-#     age:int
-#     occupation:str
+# @app.get("/games")
+# def filter_games(genre: str):
 
-# @app.get('/',response_class=HTMLResponse)
-# def welcome():
-#     return "<h1>Hello, World!</h1>"
+#     results = [
+#         game for game in games
+#         if game["genre"].lower() == genre.lower()
+#     ]
 
-
-
-
-# @app.get('/items/{item_id}')
-# def read_item(item_id:int):
-#     return items.get(item_id,{"error":"not found"})
+#     return {"games": results}
 
 
-# @app.post("/items",status_code=status.HTTP_201_CREATED)
-# def create_item(item_id:int,item:Item):
-#     items[item_id]=item
-#     return items[item_id]
+students = [
+    {"id": 1, "name": "Alex", "department": "CSE"},
+    {"id": 2, "name": "John", "department": "ECE"},
+    {"id": 3, "name": "David", "department": "CSE"}
+]
 
-# @app.put("/items/{item_id}")
-# def update_item(item_id: int, item: Item):
-#     if item_id not in items:
-#         return {"error": "Not found"}
-#     items[item_id] = item
-#     return items[item_id]
+@app.get('/student/{student_id}')
 
-# @app.delete("/items/{item_id}", status_code=204)
-# def delete_item(item_id: int):
-#     items.pop(item_id, None)
-#     return Response(status_code=204)
+def get_student_id(student_id:int):
+    for id in students:
+        if id["id"]==student_id:
+            return id
+
+        return {"message":"student id not found"}
 
 
+@app.get('/student')
 
-# @app.get('/users/{user_id}')
-# async def get_user(user_id:int):
-#     async with httpx.AsyncClient() as client:
-#         response = await client.get(f"https://jsonplaceholder.typicode.com/users/{user_id}")
-#         return response.json()
+def get_query(department:str):
 
-# # @app.get("/data/")
-# # async def api_data(request: Request):
-# #     params = request.query_params
-# #     url = f'https://jsonplaceholder.typicode.com/users/?{params}'
-# #     response = RedirectResponse(url=url)
-# #     return response
+    result = [
+        stu for stu in students
+        if stu['department'].lower()==department.lower()
+    ]
 
+    return {"Departments":result}
 
-# # items = {}
-# # @app.get('/data')
-# # async def get_data(request: Request):
-# #     async with httpx.AsyncClient() as client:
-# #         params = request.query_params
-# #         print(params)
-# #         response = await client.get("https://jsonplaceholder.typicode.com/users")
-# #         result = response.json()
+#level 2-pydantic model 
 
-# #         # if(params==result):
-# #         #     print("result found")
-# #         # else:
-# #         #     print("not found")
-
-# #     return [(item["name"], item["email"]) for item in result]   
+class Student(BaseModel):
+    name:str
+    age:int
+    department:str
 
 
 
+@app.post('/students')
+
+def create_student(student:Student):
+    return {
+        "message": "Student registered successfully",
+        "student_data": student,
+    }
+    
 
 
-# dict = {1:"shaik",2:"basha",3:"fazil"}
+class Game(BaseModel):
+    name:str
+    price:int
+    genre:str
+    available:bool
 
-# print(list(dict.values()))
 
-
-# list = [1,2,4,4,4,4,5,6]
-
-# result = [x*x for x in list ]
-
-# print(result)
-
-# tupconv = tuple(result)
-
-# print(tupconv)
-
-# setconv = set(tupconv)
-
-# print(setconv)
+# @app.post("/games")
+# def create_game(game:Game):
+#     return {
+#         "message":"Game added successfully",
+#         "game":game
+#     }
 
 
 
-# from fastapi import FastAPI, HTTPException
-# from pydantic import BaseModel, EmailStr
-# from typing import Optional
-# from uuid import uuid4
-# from datetime import datetime, timezone
+#response_models
 
-# app = FastAPI(
-#     title="FastAPI Load Testing API",
-#     description="Backend API for Locust load testing",
-#     version="1.0.0",
-# )
-
-# # Temporary in-memory storage for demonstration
-# users = {}
-# leads = {}
-
-
-# # Schemas
-
-# class LoginRequest(BaseModel):
-#     email: EmailStr
-#     password: str
-
-
-# class LeadCreate(BaseModel):
+# class GameResponse(BaseModel):
+#     id: int
 #     name: str
-#     email: EmailStr
-#     phone: str
+#     price: int
+#     genre: str
+#     available: bool
 
 
-# # Health Check
+# @app.get('/game',response_model=GameResponse)
+# def get_game():
+#     game = {
+#          "id": 101,
+#         "name": "GTA VI",
+#         "price": 4999,
+#         "genre": "Action",
+#         "internal_cost": 2000,
+#         "available": True
+#     }
 
-# @app.get("/")
-# def home():
-#     return {"message": "FastAPI Load Testing API is running"}
+#     return game
 
 
-# @app.get("/health")
-# def health():
+
+class StudentResponse(BaseModel):
+    id: int
+    name: str
+    age: int
+    department: str
+
+
+
+@app.get('/studentdata',response_model=StudentResponse)
+
+def get_student_data():
+
+    student = {
+    "id": 1,
+    "name": "Fazil",
+    "age": 24,
+    "department": "CSE",
+    "internal_marks": 95,
+    "password": "secret123"
+    
+    }
+
+    return student
+
+
+#understanding query params and path
+
+# @app.get("/games/{game_id}")
+# def get_game(
+#     game_id: int = Path(gt=0, le=1000),
+#     limit: int = Query(default=10, ge=1, le=50)
+# ):
+#     if game_id<=limit:
+#         return{
+#             "message":"inside limit go on"
+#         }
 #     return {
-#         "status": "healthy",
-#         "timestamp": datetime.now(timezone.utc).isoformat()
+#         "message":"Sorry outside limit no search found"
 #     }
 
 
-# # Authentication
 
-# @app.post("/api/auth/login")
-# def login(payload: LoginRequest):
-
-#     # Demo authentication only
-#     if payload.password != "testpassword":
-#         raise HTTPException(
-#             status_code=401,
-#             detail="Invalid credentials"
-#         )
-
-#     # Demo token; replace with real JWT authentication
-#     token = str(uuid4())
-
-#     return {
-#         "access_token": token,
-#         "token_type": "bearer"
-#     }
-
-
-# # Users
-
-# @app.get("/api/users")
-# def get_users():
-
-#     return {
-#         "total": len(users),
-#         "users": list(users.values())
-#     }
-
-
-# # Leads
-
-# @app.post("/api/leads", status_code=201)
-# def create_lead(payload: LeadCreate):
-
-#     lead_id = str(uuid4())
-
-#     lead = {
-#         "id": lead_id,
-#         "name": payload.name,
-#         "email": payload.email,
-#         "phone": payload.phone,
-#         "created_at": datetime.now(timezone.utc).isoformat()
-#     }
-
-#     leads[lead_id] = lead
-
-#     return {
-#         "message": "Lead created successfully",
-#         "lead": lead
-#     }
-
-
-# @app.get("/api/leads")
-# def get_leads():
-
-#     return {
-#         "total": len(leads),
-#         "leads": list(leads.values())
-#     }
-
-
-# @app.get("/api/leads/{lead_id}")
-# def get_lead(lead_id: str):
-
-#     lead = leads.get(lead_id)
-
-#     if not lead:
-#         raise HTTPException(
-#             status_code=404,
-#             detail="Lead not found"
-#         )
-
-#     return lead
-
-
-# # Dashboard
-
-# @app.get("/api/dashboard")
-# def dashboard():
-
-#     return {
-#         "total_users": len(users),
-#         "total_leads": len(leads),
-#         "status": "operational"
-#     }
-
-
-# # Application Entry Point
-
-# if __name__ == "__main__":
-#     import uvicorn
-
-#     uvicorn.run(
-#         "app.main:app",
-#         host="127.0.0.1",
-#         port=8000,
-#         reload=True
-#     )
+@app.get("/product/{product_id}")
+def get_product(product_id:int=Path(gt=0,le=5000),limit:int=Query(default=1,ge=1,le=100)):
+    return {
+        "product_id": product_id,
+        "limit": limit
+    }
 
 
 
+
+games = [
+    {"id": 1, "name": "GTA VI"},
+    {"id": 2, "name": "Minecraft"}
+]
+
+
+@app.get("/games/{game_id}")
+def get_game(game_id: int):
+
+    for game in games:
+        if game["id"] == game_id:
+            return game
+
+    raise HTTPException(
+        status_code=404,
+        detail="Game not found"
+    )
+
+
+products = [
+    {"id": 1, "name": "Laptop"},
+    {"id": 2, "name": "Mobile"},
+    {"id": 3, "name": "Keyboard"}
+]
+
+
+@app.get("/products/{product_id}")
+
+def get_product_details(product_id:int):
+
+    for prod in products:
+        if prod["id"]==product_id:
+            return prod
+
+
+    raise HTTPException(
+        status_code=404,
+        detail="product not found",
+    )
+
+# =========done===============
